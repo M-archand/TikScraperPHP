@@ -2,11 +2,14 @@
 namespace TikScraper;
 
 use TikScraper\Interfaces\ICache;
+use TikScraper\Items\Comments;
 use TikScraper\Items\Following;
 use TikScraper\Items\ForYou;
 use TikScraper\Items\User;
 use TikScraper\Items\Hashtag;
 use TikScraper\Items\Music;
+use TikScraper\Items\Replies;
+use TikScraper\Items\Search;
 use TikScraper\Items\Video;
 
 /**
@@ -57,6 +60,34 @@ class Api {
      */
     public function video(string $term): Video {
         return new Video($term, $this->sender, $this->cache);
+    }
+
+    /**
+     * Searches videos by keyword (TikTok's /search page)
+     * @param string $keyword Free text
+     * @return \TikScraper\Items\Search
+     */
+    public function search(string $keyword): Search {
+        return new Search($keyword, $this->sender, $this->cache);
+    }
+
+    /**
+     * Gets the top-level comments of a video
+     * @param string $videoId Video ID
+     * @return \TikScraper\Items\Comments
+     */
+    public function comments(string $videoId): Comments {
+        return new Comments($videoId, $this->sender, $this->cache);
+    }
+
+    /**
+     * Gets the replies to a comment
+     * @param string $videoId ID of the video the comment belongs to
+     * @param string $commentId Comment ID (cid)
+     * @return \TikScraper\Items\Replies
+     */
+    public function replies(string $videoId, string $commentId): Replies {
+        return new Replies($videoId, $commentId, $this->sender, $this->cache);
     }
 
     /**

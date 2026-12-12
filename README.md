@@ -23,6 +23,14 @@ Algunos endpoints siguen funcionando con la firma (FYP `recommend/item_list`, ta
 - **`User::feed()` → sidecar ttdlp.** `/api/post/item_list/` devuelve 200 vacío (WAF-capado, no es cuestión de `count`/params/secUid/msToken). El feed de un perfil se obtiene de [ttdlp](https://github.com/darlopvil/ttdlp) con `yt-dlp --flat-playlist` y cada entry se mapea a la forma `itemStruct` que esperan las plantillas. El autor de cada item se reutiliza del `info()` (SSR). Paginación vía `--playlist-start` con cursor numérico.
 - **`Sender::sidecar()`** — método nuevo que hace un GET al sidecar ttdlp (URL base por config `ttdlp_url`, por defecto `http://ttdlp_app:8080`) y devuelve el JSON decodificado.
 
+### Endpoints nuevos
+
+Búsqueda y comentarios pasan por `Api` y por la caché como el resto de items (solo feed, clave `<tipo>-<término>-<cursor>`):
+
+- **`Api::search($keyword)` → `/search/item/full/`.** Vídeos por palabra clave (lo que hay detrás de `/search` y de las landings `/discover/<palabra>`). La clave de caché usa el `sha1` de la palabra. Una lista vacía suele ser un bloqueo suave: `feedOk()` la da por fallida y no se cachea. El modo anónimo solo sirve una tanda fiable.
+- **`Api::comments($videoId)` → `/comment/list/`** y **`Api::replies($videoId, $commentId)` → `/comment/list/reply/`.** Los items son los comentarios tal cual los manda TikTok (snake_case); `Feed::$total` lleva el total de comentarios.
+- **`Feed::fromReq()`** acepta también las respuestas en snake_case (`item_list`, `has_more`) y guarda `total` cuando viene.
+
 ## Configuración
 
 ```php

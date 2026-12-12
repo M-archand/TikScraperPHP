@@ -7,6 +7,8 @@ class Feed extends Base {
     public array $items = [];
     public bool $hasMore = false;
     public int $cursor = 0;
+    /** Total number of entries when TikTok sends one (comments), else 0 */
+    public int $total = 0;
 
     /**
      * Build feed from TikTok response
@@ -22,6 +24,9 @@ class Feed extends Base {
             // Videos
             if (isset($data->itemList)) {
                 $feed->setItems($data->itemList);
+            // Videos from search, which answers in snake_case
+            } else if (isset($data->item_list)) {
+                $feed->setItems($data->item_list);
             // Comments
             } else if (isset($data->comments)) {
                 $feed->setItems($data->comments);
@@ -35,6 +40,13 @@ class Feed extends Base {
             $hasMore = false;
             if (isset($data->hasMore)) {
                 $hasMore = $data->hasMore;
+            } else if (isset($data->has_more)) {
+                // Search and comments send 0/1
+                $hasMore = (bool) $data->has_more;
+            }
+
+            if (isset($data->total)) {
+                $feed->total = intval($data->total);
             }
 
             // Cursor (named offset in following)
@@ -59,6 +71,7 @@ class Feed extends Base {
         $feed->setMeta(Responses::ok());
         $feed->setItems($cache->items);
         $feed->setNav($cache->hasMore, $cache->cursor);
+        $feed->total = intval($cache->total ?? 0);
         return $feed;
     }
 
